@@ -77,6 +77,12 @@ ol.entries{list-style:none;margin:0;padding:0}
 .free{font:11px var(--mono);color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 .3rem}
 .likes{font:12px var(--mono);color:var(--muted)}
 .sw{font-style:normal}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:.75rem}
+.tc{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.45rem}
+.tc h4{font:600 1.15rem/1.25 var(--display);margin:0}.tc h4 a{text-decoration:none}.tc h4 a:hover{text-decoration:underline}
+.tc .lg{font:italic 1rem/1.45 var(--display);margin:0}
+.tc .ft{margin-top:auto;display:flex;flex-wrap:wrap;gap:.3rem .5rem;align-items:center;font-size:12px}
+.tc .se{font:12px var(--mono);color:var(--accent)}
 mark{background:var(--mark);color:inherit;padding:0 1px}
 .more{display:block;margin:1.5rem auto 0;padding:.55rem 1.2rem;border:1px solid var(--ink);background:var(--card);border-radius:6px;cursor:pointer}
 .empty{padding:2rem 0;color:var(--muted)}
@@ -173,6 +179,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:v
   </div>
   <nav id="nav">
     <a href="#books" data-v="books">Books &amp; authors</a>
+    <a href="#tales" data-v="tales">Tales</a>
     <a href="#explore" data-v="explore">Topics</a>
     <a href="#years" data-v="years">Years</a>
     <a href="#popular" data-v="popular">Most liked</a>
@@ -197,6 +204,25 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:v
   <div class="status"><span class="count" id="bcount"></span><span class="active" id="bactive"></span></div>
   <div class="idx" id="bidx"></div>
   <button class="more" id="bmore" hidden>Show more</button>
+</section>
+
+<!-- TALES -->
+<section class="view" id="v-tales" hidden>
+  <h2>Tales</h2>
+  <p class="sub" id="talesub"></p>
+  <div class="layout">
+    <aside>
+      <div><h3 class="lbl"><label for="tq">Search</label></h3><input type="search" id="tq" placeholder="Title or story…" autocomplete="off"></div>
+      <div><h3 class="lbl">Kind of tale</h3><div class="chips" id="tgenre"></div></div>
+      <div><h3 class="lbl">About</h3><div class="chips" id="tsubj"></div></div>
+      <div><h3 class="lbl">Recurring characters</h3><div class="chips" id="tseries"></div></div>
+      <div><h3 class="lbl"><label for="tsort">Sort</label></h3><select id="tsort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="likes">Most liked</option></select></div>
+    </aside>
+    <main>
+      <div class="status"><span class="count" id="tcount"></span><span class="active" id="tactive"></span></div>
+      <div class="tgrid" id="tlist"></div>
+    </main>
+  </div>
 </section>
 
 <!-- EXPLORE / TOPICS -->
@@ -271,11 +297,13 @@ const lastName=a=>{if(!a)return "";let s=a.replace(/\s*\(eds?\.\)$/,"").split(/,
   const parts=["de","du","da","van","von","le","la","di","st.","st"];let i=w.length-1;while(i>0&&parts.includes(w[i-1].toLowerCase()))i--;
   return w.length>1&&!/^(Homer|Vyasa|Valmiki|Virgil|Ovid|Sappho|Seth)$/.test(s)?w.slice(i).join(" ")+", "+w.slice(0,i).join(" "):s};
 
-let ALL=[],BOOKS=[],ERA_START="2023-07-26";
+let ALL=[],BOOKS=[],TALES=[],ERA_START="2023-07-26";
+const TG={"literary-realism":"Realist stories","satire":"Satire","fantasy":"Fantasy","science-fiction":"Science fiction","fable-parable":"Fables & parables","metafiction":"Stories about writing stories"};
+const TS={"writers-publishing":"Writers & publishing","academia-mfa":"Academia & the MFA","tech-silicon-valley":"Tech & Silicon Valley","ai":"AI","trans-lives":"Trans lives","love-sex":"Love & sex","marriage-family":"Marriage & family","religion-dharma":"Religion & dharma","politics-power":"Politics & power","money-class":"Money & class","depression-mind":"Depression & the mind"};
 const S={era:"sub",view:"books",
   ex:{theme:null,format:null,year:"",access:null,q:"",shown:100},
   bk:{mode:"title",q:"",letter:null,main:false,sort:"az",shown:400,open:null},
-  yr:{year:null,shown:200}};
+  yr:{year:null,shown:200},tl:{g:null,su:null,se:null,q:"",sort:"new"}};
 const P=()=>S.era==="all"?ALL:ALL.filter(p=>p.d>=ERA_START);
 
 fetch("data.json").then(r=>r.json()).then(d=>{
@@ -286,6 +314,7 @@ fetch("data.json").then(r=>r.json()).then(d=>{
     p.b.forEach(([i,r])=>BOOKS[i].posts.push([p,r]));});
   document.querySelector(".eraY").textContent="· "+ERA_START.slice(0,4)+"–";
   document.querySelector(".allY").textContent="· "+ALL[0].d.slice(0,4)+"–";
+  const byId={};ALL.forEach(p=>byId[p.id]=p);TALES=(d.tales||[]).map(t=>({...t,p:byId[t.id]})).filter(t=>t.p);TALES.forEach(t=>t.hay=fold(t.p.t+" "+t.lg+" "+(t.se||"")));
   readHash();render();
 });
 
@@ -300,7 +329,7 @@ function setActiveShell(){
   $("stats").innerHTML=`<span><b>${fmt(ps.length)}</b> posts</span><span><b>${(words/1e6).toFixed(2)}M</b> words</span><span><b>${fmt(bset.size)}</b> books</span><span><b>${y0}–${y1}</b></span>`;
   $("foot").innerHTML=`The Substack era starts with the July 26, 2023 post announcing the move to Substack. Subjects, summaries and book lists were made by reading each post in full, so treat them as a guide rather than a catalogue, and expect the odd mistake. Like counts come from Substack and only exist for posts published or re-sent there; posts from the old blog show few or none. Most posts are for paid subscribers; free posts are marked <span class="free">free</span>.`;
 }
-function render(){setActiveShell();({books:renderBooks,explore:renderExplore,years:renderYears,popular:renderPopular,stats:renderStats})[S.view]();writeHash();}
+function render(){setActiveShell();({books:renderBooks,tales:renderTales,explore:renderExplore,years:renderYears,popular:renderPopular,stats:renderStats})[S.view]();writeHash();}
 
 /* ---------- shared post row ---------- */
 function hl(s,q){s=esc(s);if(!q)return s;q.split(/\s+/).filter(w=>w.length>1).forEach(w=>{s=s.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")});return s}
@@ -351,6 +380,24 @@ function renderBooks(){
   $("bidx").innerHTML=html||`<p class="empty">Nothing matches.</p>`;
   $("bmore").hidden=items.length<=S.bk.shown;$("bmore").textContent=`Show more (${fmt(items.length-S.bk.shown)} left)`;
   if(S.bk.open!=null){const el=document.querySelector(`#bidx [data-bid="${S.bk.open}"]`);if(el){el.open=true;let p=el.parentElement.closest("details");if(p)p.open=true;setTimeout(()=>el.scrollIntoView({block:"center"}),30)}S.bk.open=null}
+}
+
+/* ---------- TALES ---------- */
+function tMatch(t,skip){const T=S.tl;if(skip!=="g"&&T.g&&t.g!==T.g)return false;if(skip!=="su"&&T.su&&!t.su.includes(T.su))return false;if(skip!=="se"&&T.se&&t.se!==T.se)return false;if(T.q&&!T.q.split(/\s+/).every(w=>t.hay.includes(w)))return false;return true}
+function renderTales(){const T=S.tl;
+  $("talesub").textContent=`Since 2024, many posts open with an original story, usually followed by an essay. Here are all ${TALES.length} tales, sorted by kind, subject and recurring characters. Each one links to the post on Substack.`;
+  const cnt=(skip,f)=>{const c={};TALES.filter(t=>tMatch(t,skip)).forEach(t=>f(t).forEach(k=>c[k]=(c[k]||0)+1));return c};
+  const gc=cnt("g",t=>[t.g]),sc=cnt("su",t=>t.su),ec=cnt("se",t=>t.se?[t.se]:[]);
+  $("tgenre").innerHTML=Object.keys(TG).map(k=>`<button class="chip ${T.g===k?"on":""}" data-tg="${k}"><span>${TG[k]}</span><span class="n">${gc[k]||0}</span></button>`).join("");
+  $("tsubj").innerHTML=Object.keys(TS).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).map(k=>`<button class="chip ${T.su===k?"on":""}" data-tsu="${k}"><span>${TS[k]}</span><span class="n">${sc[k]||0}</span></button>`).join("");
+  const series=[...new Set(TALES.map(t=>t.se).filter(Boolean))];
+  $("tseries").innerHTML=series.map(k=>`<button class="chip ${T.se===k?"on":""}" data-tse="${esc(k)}"><span>${esc(k)}</span><span class="n">${ec[k]||0}</span></button>`).join("");
+  let R=TALES.filter(t=>tMatch(t));
+  R.sort(T.sort==="likes"?(a,b)=>b.p.l-a.p.l:T.sort==="old"?(a,b)=>a.p.d.localeCompare(b.p.d):(a,b)=>b.p.d.localeCompare(a.p.d));
+  $("tcount").textContent=`${R.length} ${R.length===1?"tale":"tales"}`;
+  const act=[T.g&&TG[T.g],T.su&&TS[T.su],T.se,T.q&&`“${T.q}”`].filter(Boolean);
+  $("tactive").innerHTML=act.length?`${esc(act.join(" · "))} &nbsp;<button class="linkbtn" id="tclear">Clear filters</button>`:"";
+  $("tlist").innerHTML=R.map(t=>`<article class="tc"><div class="fm">${t.p.d.slice(0,7)} · ${TG[t.g]}</div><h4><a href="${esc(t.p.u)}" target="_blank" rel="noopener">${hl(t.p.t,T.q)}</a></h4><p class="lg">${hl(t.lg,T.q)}</p>${t.se?`<div class="se">${esc(t.se)}</div>`:""}<div class="ft">${t.su.map(k=>`<button class="tag" data-tsu="${k}">${TS[k]}</button>`).join("")}${t.p.free?'<span class="free">free</span>':""}${t.p.l?`<span class="likes">♥ ${fmt(t.p.l)}</span>`:""}</div></article>`).join("")||`<p class="empty">No tales match.</p>`;
 }
 
 /* ---------- EXPLORE ---------- */
@@ -460,6 +507,10 @@ document.addEventListener("click",e=>{
   if(d.book!=null){const b=BOOKS[+d.book];S.view="books";S.bk.mode="title";S.bk.q=b.t;S.bk.letter=null;S.bk.open=+d.book;$("bq").value=b.t;
     if(S.era==="sub"&&!b.posts.some(([p])=>p.d>=ERA_START))S.era="all";render();window.scrollTo({top:0});return}
   if(d.theme){const tog=S.view==="explore"&&S.ex.theme===d.theme&&!d.goyear;S.view="explore";Object.assign(S.ex,{theme:tog?null:d.theme,format:null,access:null,q:"",year:d.goyear||"",shown:100});$("q").value="";render();window.scrollTo({top:0});return}
+  if(d.tg){S.tl.g=S.tl.g===d.tg?null:d.tg;renderTales();return}
+  if(d.tsu){S.tl.su=S.tl.su===d.tsu?null:d.tsu;renderTales();return}
+  if(d.tse){S.tl.se=S.tl.se===d.tse?null:d.tse;renderTales();return}
+  if(t.id==="tclear"){Object.assign(S.tl,{g:null,su:null,se:null,q:""});$("tq").value="";renderTales();return}
   if(d.format){S.ex.format=S.ex.format===d.format?null:d.format;S.ex.shown=100;render();return}
   if(d.access){S.ex.access=S.ex.access===d.access?null:d.access;S.ex.shown=100;render();return}
   if(d.year!==undefined&&(t.classList.contains("ycard")||t.closest("#ytabs")||t.closest("#stable"))){S.view="years";S.yr.year=d.year||null;S.yr.shown=200;render();$("v-years").scrollIntoView();return}
@@ -474,12 +525,14 @@ $("nav").addEventListener("click",e=>{const a=e.target.closest("a[data-v]");if(!
 let tq,tb;
 $("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{S.ex.q=fold(e.target.value.trim());S.ex.shown=100;renderExplore();writeHash()},150)});
 $("bq").addEventListener("input",e=>{clearTimeout(tb);tb=setTimeout(()=>{S.bk.q=e.target.value;S.bk.letter=null;S.bk.shown=400;renderBooks()},150)});
+let tt;$("tq").addEventListener("input",e=>{clearTimeout(tt);tt=setTimeout(()=>{S.tl.q=fold(e.target.value.trim());renderTales()},150)});
+$("tsort").addEventListener("change",e=>{S.tl.sort=e.target.value;renderTales()});
 $("bmain").addEventListener("change",e=>{S.bk.main=e.target.checked;renderBooks()});
 $("bsort").addEventListener("change",e=>{S.bk.sort=e.target.value;renderBooks()});
 $("ysel").addEventListener("change",e=>{S.ex.year=e.target.value;S.ex.shown=100;renderExplore()});
 window.addEventListener("hashchange",()=>{if(!ALL.length)return;const v=S.view,e=S.era;readHash();if(v!==S.view||e!==S.era)render()});
 function writeHash(){let h="#"+S.view+(S.era==="all"?"-all":"");if(S.view==="years"&&S.yr.year)h+="-"+S.yr.year;try{if(location.hash!==h)history.replaceState(null,"",h)}catch(e){}}
-function readHash(){const p=location.hash.slice(1).split("-");S.era=p.includes("all")?"all":"sub";if(["books","explore","years","popular","stats"].includes(p[0]))S.view=p[0];if(p.includes("all"))S.era="all";const y=p.find(x=>/^\d{4}$/.test(x));if(y){S.yr.year=y;if(y<ERA_START.slice(0,4))S.era="all"}}
+function readHash(){const p=location.hash.slice(1).split("-");S.era=p.includes("all")?"all":"sub";if(["books","tales","explore","years","popular","stats"].includes(p[0]))S.view=p[0];if(p.includes("all"))S.era="all";const y=p.find(x=>/^\d{4}$/.test(x));if(y){S.yr.year=y;if(y<ERA_START.slice(0,4))S.era="all"}}
 </script>
 </body>
 </html>
