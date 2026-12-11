@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Woman of Letters: The Archive</title>
+<meta name="claude:search" content="A searchable index of the Woman of Letters newsletter and blog archive. Browse an A to Z index of every book and author discussed, with links to each post, explore posts by subject and year, see the most-liked posts, and view yearly stats. Like a back-of-book index or library catalogue for a literary blog.">
+<meta name="description" content="Explore every post from Woman of Letters, 2005 to today: books, authors, subjects, years and the most-liked posts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#f6f7f9;--card:#fff;--ink:#18202c;--muted:#5d6878;--rule:#dde1e8;
+  --accent:#2b4fa8;--accent-soft:#e3e9f7;--mark:#fff1a8;
+  --display:"Newsreader",Georgia,serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#12161d;--card:#1a1f28;--ink:#e6e9ee;--muted:#9aa4b2;--rule:#2c333f;--accent:#8fa9ec;--accent-soft:#232d45;--mark:#5a4d12;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#12161d;--card:#1a1f28;--ink:#e6e9ee;--muted:#9aa4b2;--rule:#2c333f;--accent:#8fa9ec;--accent-soft:#232d45;--mark:#5a4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:7rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--body);padding:0 max(16px,env(safe-area-inset-right)) 4rem max(16px,env(safe-area-inset-left))}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+header{padding-block:2.25rem 1rem}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(2rem,5vw,3.2rem)/1.05 var(--display);margin:.5rem 0 .6rem;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-weight:400;color:var(--accent)}
+.lede{max-width:64ch;color:var(--muted);margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:.4rem 2rem;margin-top:1rem;font:14px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.stats b{font-weight:500;color:var(--ink)}
+/* sticky bar: era toggle + section nav */
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--ink);padding:.6rem 0;display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:.35rem .9rem;cursor:pointer;font-size:14px;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--paper)}
+nav{display:flex;flex-wrap:wrap;gap:.25rem}
+nav a{text-decoration:none;padding:.35rem .7rem;border-radius:6px;font-size:14px;font-weight:500}
+nav a:hover{background:var(--accent-soft)}
+nav a.on{background:var(--accent);color:var(--paper)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.view{padding-top:1.5rem}
+h2{font:600 1.7rem/1.15 var(--display);margin:0 0 .3rem}
+.sub{color:var(--muted);margin:0 0 1.25rem;max-width:70ch;font-size:14px}
+h3.lbl{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+input[type=search]{width:100%;font:15px var(--body);padding:.55rem .75rem;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:2.5rem;align-items:start}
+@media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside{position:sticky;top:5.5rem;display:flex;flex-direction:column;gap:1.4rem;max-height:calc(100vh - 6rem);overflow:auto;padding-bottom:1rem}
+@media (max-width:760px){aside{position:static;max-height:none}}
+.chips{display:flex;flex-direction:column;gap:2px}
+.chip{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;width:100%;text-align:left;border:0;background:none;font-size:14px;padding:.26rem .5rem;border-radius:5px;cursor:pointer}
+.chip:hover{background:var(--accent-soft)}
+.chip.on{background:var(--accent);color:var(--paper)}
+.chip .n{font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.on .n{color:var(--paper)}
+.wrapchips{flex-direction:row;flex-wrap:wrap;gap:6px}
+.wrapchips .chip{width:auto;border:1px solid var(--rule)}
+select{font:14px var(--body);padding:.4rem;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+.status{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;padding-bottom:.6rem;border-bottom:1px solid var(--rule);margin-bottom:.25rem}
+.count{font:600 1.3rem var(--display)}
+.active{color:var(--muted);font-size:13px}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline;font-size:13px}
+.yr{font:600 1.8rem/1 var(--display);margin:1.8rem 0 .2rem;color:var(--accent)}
+.yr small{font:12px var(--mono);color:var(--muted);margin-left:.6rem}
+ol.entries{list-style:none;margin:0;padding:0}
+.e{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:.9rem;padding:.75rem 0;border-bottom:1px solid var(--rule)}
+.e time{font:12px/1.9 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.e h4{font:600 1.1rem/1.3 var(--display);margin:0}
+.e h4 a{text-decoration:none}.e h4 a:hover{text-decoration:underline}
+.e p{margin:.15rem 0 .35rem;color:var(--muted);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:.3rem .45rem;align-items:center;font-size:12px}
+.tag{border:0;background:var(--accent-soft);padding:.1rem .45rem;border-radius:4px;font-size:12px;cursor:pointer}
+.bk{border:0;background:none;padding:0;font:italic 13px var(--display);color:var(--accent);cursor:pointer;text-align:left}
+.bk:hover{text-decoration:underline}
+.fm{font:11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.free{font:11px var(--mono);color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 .3rem}
+.likes{font:12px var(--mono);color:var(--muted)}
+mark{background:var(--mark);color:inherit;padding:0 1px}
+.more{display:block;margin:1.5rem auto 0;padding:.55rem 1.2rem;border:1px solid var(--ink);background:var(--card);border-radius:6px;cursor:pointer}
+.empty{padding:2rem 0;color:var(--muted)}
+/* books */
+.azbar{display:flex;flex-wrap:wrap;gap:2px;margin:.75rem 0}
+.azbar button{border:1px solid var(--rule);background:var(--card);min-width:2rem;padding:.2rem .3rem;border-radius:4px;cursor:pointer;font:13px var(--mono)}
+.azbar button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.azbar button:disabled{opacity:.3;cursor:default}
+.controls{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center}
+.controls .grow{flex:1 1 260px}
+.idx{columns:2 380px;column-gap:2.5rem;margin-top:1rem}
+.letter{font:600 1.6rem var(--display);color:var(--accent);margin:.8rem 0 .2rem;break-after:avoid}
+.ient{break-inside:avoid;padding:.35rem 0;border-bottom:1px solid var(--rule)}
+.ient summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:.75rem;align-items:baseline}
+.ient summary::-webkit-details-marker{display:none}
+.ient summary .tt{font:italic 1.02rem/1.3 var(--display)}
+.ient summary .au{color:var(--muted);font-size:13px;font-style:normal}
+.ient summary .n{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.ient[open] summary .tt{color:var(--accent)}
+.ient ul{list-style:none;margin:.35rem 0 .4rem;padding:0 0 0 .8rem;border-left:2px solid var(--accent-soft)}
+.ient li{font-size:13.5px;padding:.15rem 0;display:flex;gap:.5rem;align-items:baseline}
+.ient li time{font:11.5px var(--mono);color:var(--muted);white-space:nowrap}
+.ient li a{text-decoration:none}.ient li a:hover{text-decoration:underline}
+.role{font:10.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:0 .3rem;border-radius:3px;white-space:nowrap}
+.role.r0{background:var(--accent);color:var(--paper)}
+.role.r1{background:var(--accent-soft)}
+.role.r2{color:var(--muted)}
+.subbooks{margin:.2rem 0 .3rem .8rem}
+.authorhead summary .tt{font-style:normal;font-weight:600;font-family:var(--display)}
+/* years */
+.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ycard{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:.9rem 1rem;cursor:pointer;text-align:left}
+.ycard:hover{border-color:var(--accent)}
+.ycard .y{font:600 1.7rem/1 var(--display);color:var(--accent)}
+.ycard .k{font:12px var(--mono);color:var(--muted);margin:.35rem 0 .5rem}
+.ycard .tops{font-size:13px;color:var(--ink)}
+.ycard .tops i{font-family:var(--display)}
+.ydetail{margin-top:1.5rem}
+.ytabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:1rem}
+.ytabs button{border:1px solid var(--rule);background:var(--card);padding:.25rem .55rem;border-radius:4px;cursor:pointer;font:13px var(--mono)}
+.ytabs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ysum{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:2rem;align-items:start}
+@media (max-width:860px){.ysum{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1rem}
+.panel ol{margin:.3rem 0 0;padding-left:1.2rem;font-size:13.5px}
+.panel li{margin:.15rem 0}
+/* popular */
+.band{margin-top:1.6rem}
+.band h3{font:600 1.25rem var(--display);margin:0 0 .3rem;display:flex;gap:.75rem;align-items:baseline}
+.band h3 small{font:12px var(--mono);color:var(--muted);font-weight:400}
+.pop{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:.9rem;padding:.6rem 0;border-bottom:1px solid var(--rule)}
+.pop .lk{font:600 1.05rem var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.pop .lk small{display:block;font:400 11px var(--mono);color:var(--muted)}
+/* stats */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:1.5rem}
+.tile{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:.8rem 1rem}
+.tile .v{font:600 1.7rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .k{font:12px var(--mono);color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin-bottom:1.5rem}
+@media (max-width:520px){.charts{grid-template-columns:1fr}}
+.chart{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1rem 1rem .5rem;position:relative}
+.chart h4{margin:0 0 .4rem;font:600 1rem var(--display)}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .b{fill:var(--accent)}
+.chart .b:hover,.chart .b.hl{fill:var(--ink)}
+.chart .ax{fill:var(--muted);font:10.5px var(--mono)}
+.chart .gl{stroke:var(--rule);stroke-width:1}
+.chart .hit{fill:transparent;cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font:12px var(--mono);padding:.3rem .5rem;border-radius:4px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+table.st{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.tablewrap{overflow-x:auto}
+table.st th,table.st td{padding:.45rem .6rem;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.st th:first-child,table.st td:first-child{text-align:left}
+table.st th{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);cursor:pointer}
+table.st tbody tr:hover{background:var(--accent-soft)}
+table.st tfoot td{font-weight:600}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--muted);font-size:13px;max-width:75ch}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Woman of Letters · the archive</div>
+  <h1>Every post, <em>every book</em></h1>
+  <p class="lede" id="lede">An index of the newsletter and the blog that came before it. Browse by the books and authors discussed, by subject, by year, or by what readers liked most. Every title links to the post on Substack.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="bar">
+  <div class="seg" role="group" aria-label="Which part of the archive">
+    <button data-era="sub">Substack era <span class="eraY"></span></button>
+    <button data-era="all">Whole archive <span class="allY"></span></button>
+  </div>
+  <nav id="nav">
+    <a href="#books" data-v="books">Books &amp; authors</a>
+    <a href="#explore" data-v="explore">Topics</a>
+    <a href="#years" data-v="years">Years</a>
+    <a href="#popular" data-v="popular">Most liked</a>
+    <a href="#stats" data-v="stats">Stats</a>
+  </nav>
+</div>
+
+<!-- BOOKS -->
+<section class="view" id="v-books" hidden>
+  <h2>Books &amp; authors</h2>
+  <p class="sub">Every book named in a post, with links to each post that discusses it. <span class="role r0">main</span> means the post is about that book, <span class="role r1">discussed</span> means it gets real attention, and <span class="role r2">mention</span> means it's named in passing.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Index by">
+      <button data-bmode="title">By title</button><button data-bmode="author">By author</button>
+    </div>
+    <div class="grow"><input type="search" id="bq" placeholder="Find a book or author…" autocomplete="off"></div>
+    <label style="font-size:13px;display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="bmain"> Hide passing mentions</label>
+    <label style="font-size:13px;display:flex;gap:.4rem;align-items:center">Sort
+      <select id="bsort" style="width:auto"><option value="az">A–Z</option><option value="n">Most posts</option></select></label>
+  </div>
+  <div class="azbar" id="az"></div>
+  <div class="status"><span class="count" id="bcount"></span><span class="active" id="bactive"></span></div>
+  <div class="idx" id="bidx"></div>
+  <button class="more" id="bmore" hidden>Show more</button>
+</section>
+
+<!-- EXPLORE / TOPICS -->
+<section class="view" id="v-explore" hidden>
+  <h2>Topics</h2>
+  <p class="sub">Every post tagged by subject and kind. Combine filters, or search titles, summaries, names and books.</p>
+  <div class="layout">
+    <aside>
+      <div><h3 class="lbl"><label for="q">Search</label></h3><input type="search" id="q" placeholder="Title, summary, book…" autocomplete="off"></div>
+      <div><h3 class="lbl">Subjects</h3><div class="chips" id="themes"></div></div>
+      <div><h3 class="lbl">Kind of post</h3><div class="chips wrapchips" id="formats"></div></div>
+      <div><h3 class="lbl"><label for="ysel">Year</label></h3><select id="ysel"></select></div>
+      <div><h3 class="lbl">Access</h3><div class="chips wrapchips" id="access"></div></div>
+    </aside>
+    <main>
+      <div class="status"><span class="count" id="count"></span><span class="active" id="active"></span></div>
+      <div id="list"></div>
+      <button class="more" id="more" hidden>Show more</button>
+    </main>
+  </div>
+</section>
+
+<!-- YEARS -->
+<section class="view" id="v-years" hidden>
+  <h2>Year by year</h2>
+  <p class="sub">Pick a year to see what was written then: its subjects, the books it kept returning to, and every post.</p>
+  <div class="ygrid" id="ygrid"></div>
+  <div class="ydetail" id="ydetail" hidden>
+    <div class="ytabs" id="ytabs"></div>
+    <div class="ysum">
+      <div><div class="status"><span class="count" id="ycount"></span><span class="active" id="yactive"></span></div><div id="ylist"></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="panel"><h3 class="lbl">Top subjects</h3><div class="chips" id="ythemes"></div></div>
+        <div class="panel"><h3 class="lbl">Books discussed most</h3><ol id="ybooks"></ol></div>
+        <div class="panel"><h3 class="lbl">Most liked</h3><ol id="ylikes"></ol></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POPULAR -->
+<section class="view" id="v-popular" hidden>
+  <h2>Most liked</h2>
+  <p class="sub" id="popnote"></p>
+  <div id="pop"></div>
+</section>
+
+<!-- STATS -->
+<section class="view" id="v-stats" hidden>
+  <h2>Stats</h2>
+  <p class="sub">Totals for the part of the archive selected above. Hover a bar for its value; the table below has every number.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="charts" id="charts"></div>
+  <div class="tablewrap"><table class="st" id="stable"></table></div>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const THEMES={"reading-classics":"Classics & great books","reading-contemporary":"Contemporary books","sff":"Science fiction & fantasy","ya-kidlit":"YA & children's books","craft":"Writing craft & process","submissions":"Submissions, sales & rejections","career":"Publishing & career","academia":"MFA & academia","lit-culture":"Literary culture & criticism","ideas":"Philosophy & ideas","history":"History","politics":"Politics & society","online-life":"Blogging & the internet","productivity":"Habits & productivity","inner-life":"Inner life & friendship","family-love":"Love, family & parenting","gender":"Gender & identity","places":"Places & travel","screen-games":"Film, TV & games","arts":"Music, art & poetry"};
+const FORMATS={"essay":"Essay","book-notes":"Book notes","update":"Diary & update","news":"News","roundup":"Roundup","short":"Short note"};
+const ROLE=["main","discussed","mention"];
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const fold=s=>s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const sortKey=s=>fold(s).replace(/^(the|a|an)\s+/,"").replace(/^[^a-z0-9]+/,"");
+const lastName=a=>{if(!a)return "";let s=a.replace(/\s*\(eds?\.\)$/,"").split(/,| and /)[0].trim();const w=s.split(/\s+/);
+  const parts=["de","du","da","van","von","le","la","di","st.","st"];let i=w.length-1;while(i>0&&parts.includes(w[i-1].toLowerCase()))i--;
+  return w.length>1&&!/^(Homer|Vyasa|Valmiki|Virgil|Ovid|Sappho|Seth)$/.test(s)?w.slice(i).join(" ")+", "+w.slice(0,i).join(" "):s};
+
+let ALL=[],BOOKS=[],ERA_START="2023-07-26";
+const S={era:"sub",view:"books",
+  ex:{theme:null,format:null,year:"",access:null,q:"",shown:100},
+  bk:{mode:"title",q:"",letter:null,main:false,sort:"az",shown:400,open:null},
+  yr:{year:null,shown:200}};
+const P=()=>S.era==="all"?ALL:ALL.filter(p=>p.d>=ERA_START);
+
+fetch("data.json").then(r=>r.json()).then(d=>{
+  ERA_START=d.eraStart;BOOKS=d.books.map(([t,a],i)=>({i,t,a,posts:[]}));
+  ALL=d.posts;ALL.forEach(p=>{p.y=p.d.slice(0,4);
+    p.bt=p.b.map(([i])=>BOOKS[i].t+" "+BOOKS[i].a).join(" ");
+    p.hay=fold(p.t+" "+p.s+" "+p.n.join(" ")+" "+p.bt);
+    p.b.forEach(([i,r])=>BOOKS[i].posts.push([p,r]));});
+  document.querySelector(".eraY").textContent="· "+ERA_START.slice(0,4)+"–";
+  document.querySelector(".allY").textContent="· "+ALL[0].d.slice(0,4)+"–";
+  readHash();render();
+});
+
+/* ---------- shell ---------- */
+function setActiveShell(){
+  document.querySelectorAll("[data-era]").forEach(b=>b.classList.toggle("on",b.dataset.era===S.era));
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===S.view));
+  document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="v-"+S.view);
+  document.querySelectorAll("[data-bmode]").forEach(b=>b.classList.toggle("on",b.dataset.bmode===S.bk.mode));
+  const ps=P(),words=ps.reduce((a,p)=>a+p.w,0),bset=new Set();ps.forEach(p=>p.b.forEach(([i])=>bset.add(i)));
+  const y0=ps[0]?.y,y1=ps[ps.length-1]?.y;
+  $("stats").innerHTML=`<span><b>${fmt(ps.length)}</b> posts</span><span><b>${(words/1e6).toFixed(2)}M</b> words</span><span><b>${fmt(bset.size)}</b> books</span><span><b>${y0}–${y1}</b></span>`;
+  $("foot").innerHTML=`The Substack era starts with the July 26, 2023 post announcing the move to Substack. Subjects, summaries and book lists were made by reading each post in full, so treat them as a guide rather than a catalogue, and expect the odd mistake. Like counts come from Substack and only exist for posts published or re-sent there; posts from the old blog show few or none. Most posts are for paid subscribers; free posts are marked <span class="free">free</span>.`;
+}
+function render(){setActiveShell();({books:renderBooks,explore:renderExplore,years:renderYears,popular:renderPopular,stats:renderStats})[S.view]();writeHash();}
+
+/* ---------- shared post row ---------- */
+function hl(s,q){s=esc(s);if(!q)return s;q.split(/\s+/).filter(w=>w.length>1).forEach(w=>{s=s.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")});return s}
+function row(p,q){
+  const m=+p.d.slice(5,7),day=+p.d.slice(8,10);
+  const books=p.b.filter(([,r])=>r<2).slice(0,6);
+  return `<li class="e"><time datetime="${p.d}">${MON[m-1]} ${day}</time><div>
+   <h4><a href="${esc(p.u)}" target="_blank" rel="noopener">${hl(p.t,q)}</a></h4>
+   <p>${hl(p.s,q)}</p>
+   <div class="meta">${p.th.map(t=>`<button class="tag" data-theme="${t}">${THEMES[t]||t}</button>`).join("")}
+   ${books.map(([i])=>`<button class="bk" data-book="${i}">${hl(BOOKS[i].t,q)}</button>`).join(" · ")}
+   <span class="fm">${FORMATS[p.f]||""}</span>${p.free?'<span class="free">free</span>':""}${p.l?`<span class="likes">♥ ${fmt(p.l)}</span>`:""}</div></div></li>`;
+}
+function listByYear(R,shown,q){
+  let html="",cur=null;const per={};R.forEach(p=>per[p.y]=(per[p.y]||0)+1);
+  R.slice(0,shown).forEach(p=>{if(p.y!==cur){if(cur)html+="</ol>";cur=p.y;html+=`<div class="yr">${p.y}<small>${per[p.y]} posts</small></div><ol class="entries">`}html+=row(p,q)});
+  return cur?html+"</ol>":`<p class="empty">No posts match. Try removing a filter.</p>`;
+}
+
+/* ---------- BOOKS ---------- */
+function bookRows(B){ // B: book with filtered posts
+  return B.ps.sort((a,b)=>a[1]-b[1]||b[0].d.localeCompare(a[0].d)).map(([p,r])=>`<li><span class="role r${r}">${ROLE[r]}</span><time>${p.d.slice(0,7)}</time><a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a></li>`).join("");
+}
+function renderBooks(){
+  const inEra=new Set(P().map(p=>p.id)),q=fold(S.bk.q.trim());
+  let B=BOOKS.map(b=>({...b,ps:b.posts.filter(([p,r])=>inEra.has(p.id)&&(!S.bk.main||r<2))})).filter(b=>b.ps.length);
+  const byTitle=S.bk.mode==="title";
+  let items;
+  if(byTitle){items=B.map(b=>({k:sortKey(b.t),n:b.ps.length,b}));}
+  else{const g={};B.forEach(b=>{const a=b.a||"Anonymous / unknown";(g[a]=g[a]||[]).push(b)});
+    items=Object.entries(g).map(([a,bs])=>({a,k:sortKey(a==="Anonymous / unknown"?"~":lastName(a)),n:new Set(bs.flatMap(b=>b.ps.map(x=>x[0].id))).size,bs}));}
+  if(q)items=items.filter(it=>byTitle?fold(it.b.t+" "+it.b.a).includes(q):fold(it.a+" "+it.bs.map(b=>b.t).join(" ")).includes(q));
+  const letterOf=it=>{const c=it.k[0]||"#";return /[a-z]/.test(c)?c.toUpperCase():"#"};
+  const letters=new Set(items.map(letterOf));
+  $("az").innerHTML=["All",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ#"].map(L=>`<button data-letter="${L}" class="${(S.bk.letter||"All")===L?"on":""}" ${L!=="All"&&!letters.has(L)?"disabled":""}>${L}</button>`).join("");
+  if(S.bk.letter)items=items.filter(it=>letterOf(it)===S.bk.letter);
+  items.sort(S.bk.sort==="n"?(a,b)=>b.n-a.n||a.k.localeCompare(b.k):(a,b)=>a.k.localeCompare(b.k));
+  $("bcount").textContent=`${fmt(items.length)} ${byTitle?(items.length===1?"book":"books"):(items.length===1?"author":"authors")}`;
+  $("bactive").innerHTML=(S.bk.q||S.bk.letter||S.bk.main)?`<button class="linkbtn" id="bclear">Clear</button>`:(S.era==="sub"?"Substack era only":"Whole archive");
+  let html="",cur=null;const show=items.slice(0,S.bk.shown);
+  show.forEach(it=>{
+    const L=letterOf(it);if(S.bk.sort==="az"&&L!==cur){cur=L;html+=`<div class="letter">${L}</div>`}
+    if(byTitle){const b=it.b;html+=`<details class="ient" data-bid="${b.i}" ${S.bk.open===b.i||show.length<=3?"open":""}><summary><span><span class="tt">${esc(b.t)}</span>${b.a?` <span class="au">${esc(b.a)}</span>`:""}</span><span class="n">${it.n} ${it.n===1?"post":"posts"}</span></summary><ul>${bookRows(b)}</ul></details>`;}
+    else{const name=it.a==="Anonymous / unknown"?it.a:lastName(it.a);
+      html+=`<details class="ient authorhead" ${show.length<=3?"open":""}><summary><span class="tt">${esc(name)}</span><span class="n">${it.bs.length} ${it.bs.length===1?"book":"books"} · ${it.n} posts</span></summary><div class="subbooks">${
+        it.bs.sort((a,b)=>sortKey(a.t).localeCompare(sortKey(b.t))).map(b=>`<details class="ient" data-bid="${b.i}"><summary><span class="tt">${esc(b.t)}</span><span class="n">${b.ps.length}</span></summary><ul>${bookRows(b)}</ul></details>`).join("")}</div></details>`;}
+  });
+  $("bidx").innerHTML=html||`<p class="empty">Nothing matches.</p>`;
+  $("bmore").hidden=items.length<=S.bk.shown;$("bmore").textContent=`Show more (${fmt(items.length-S.bk.shown)} left)`;
+  if(S.bk.open!=null){const el=document.querySelector(`#bidx [data-bid="${S.bk.open}"]`);if(el){el.open=true;let p=el.parentElement.closest("details");if(p)p.open=true;setTimeout(()=>el.scrollIntoView({block:"center"}),30)}S.bk.open=null}
+}
+
+/* ---------- EXPLORE ---------- */
+function exMatch(p,skip){const E=S.ex;
+  if(skip!=="theme"&&E.theme&&!p.th.includes(E.theme))return false;
+  if(skip!=="format"&&E.format&&p.f!==E.format)return false;
+  if(skip!=="year"&&E.year&&p.y!==E.year)return false;
+  if(skip!=="access"&&E.access&&(E.access==="free")!==!!p.free)return false;
+  if(E.q&&!E.q.split(/\s+/).every(w=>p.hay.includes(w)))return false;return true}
+function renderExplore(){
+  const ps=P(),E=S.ex;const R=ps.filter(p=>exMatch(p));
+  const tc={};ps.filter(p=>exMatch(p,"theme")).forEach(p=>p.th.forEach(t=>tc[t]=(tc[t]||0)+1));
+  $("themes").innerHTML=Object.keys(THEMES).sort((a,b)=>(tc[b]||0)-(tc[a]||0)).map(t=>`<button class="chip ${E.theme===t?"on":""}" data-theme="${t}"><span>${THEMES[t]}</span><span class="n">${tc[t]||0}</span></button>`).join("");
+  const fc={};ps.filter(p=>exMatch(p,"format")).forEach(p=>fc[p.f]=(fc[p.f]||0)+1);
+  $("formats").innerHTML=Object.keys(FORMATS).map(f=>`<button class="chip ${E.format===f?"on":""}" data-format="${f}"><span>${FORMATS[f]}</span>&nbsp;<span class="n">${fc[f]||0}</span></button>`).join("");
+  const yc={};ps.filter(p=>exMatch(p,"year")).forEach(p=>yc[p.y]=(yc[p.y]||0)+1);
+  const yrs=[...new Set(ps.map(p=>p.y))];
+  $("ysel").innerHTML=`<option value="">All years</option>`+yrs.reverse().map(y=>`<option value="${y}" ${E.year===y?"selected":""}>${y} (${yc[y]||0})</option>`).join("");
+  const ac={free:0,paid:0};ps.filter(p=>exMatch(p,"access")).forEach(p=>ac[p.free?"free":"paid"]++);
+  $("access").innerHTML=["free","paid"].map(a=>`<button class="chip ${E.access===a?"on":""}" data-access="${a}"><span>${a==="free"?"Free":"Paid"}</span>&nbsp;<span class="n">${ac[a]}</span></button>`).join("");
+  $("count").textContent=`${fmt(R.length)} ${R.length===1?"post":"posts"}`;
+  const act=[E.theme&&THEMES[E.theme],E.format&&FORMATS[E.format],E.year,E.access,E.q&&`“${E.q}”`].filter(Boolean);
+  $("active").innerHTML=act.length?`${esc(act.join(" · "))} &nbsp;<button class="linkbtn" id="exclear">Clear filters</button>`:"Newest first";
+  const sorted=R.slice().reverse();
+  $("list").innerHTML=listByYear(sorted,E.shown,E.q);
+  $("more").hidden=R.length<=E.shown;$("more").textContent=`Show more (${fmt(R.length-E.shown)} left)`;
+}
+
+/* ---------- YEARS ---------- */
+function topBooks(ps,n){const c={};ps.forEach(p=>p.b.forEach(([i,r])=>{if(r<2)c[i]=(c[i]||0)+1}));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function renderYears(){
+  const ps=P(),by={};ps.forEach(p=>(by[p.y]=by[p.y]||[]).push(p));
+  const yrs=Object.keys(by).sort().reverse();
+  if(S.yr.year&&!by[S.yr.year])S.yr.year=null;
+  $("ygrid").hidden=!!S.yr.year;
+  $("ygrid").innerHTML=yrs.map(y=>{const a=by[y],w=a.reduce((s,p)=>s+p.w,0);const tc={};a.forEach(p=>p.th.forEach(t=>tc[t]=(tc[t]||0)+1));
+    const tt=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([t])=>THEMES[t]).join(", ");const tb=topBooks(a,2).map(([i])=>`<i>${esc(BOOKS[i].t)}</i>`).join(", ");
+    return `<button class="ycard" data-year="${y}"><div class="y">${y}</div><div class="k">${a.length} posts · ${fmt(w)} words</div><div class="tops">${tt}${tb?`<br>${tb}`:""}</div></button>`}).join("");
+  $("ydetail").hidden=!S.yr.year;if(!S.yr.year)return;
+  const y=S.yr.year,a=by[y].slice().reverse();
+  $("ytabs").innerHTML=`<button data-year="">← All years</button>`+yrs.slice().reverse().map(x=>`<button data-year="${x}" class="${x===y?"on":""}">${x}</button>`).join("");
+  const w=a.reduce((s,p)=>s+p.w,0);
+  $("ycount").textContent=`${y}: ${a.length} posts`;$("yactive").textContent=`${fmt(w)} words · median ${fmt(median(a.map(p=>p.w)))} per post`;
+  $("ylist").innerHTML=`<ol class="entries">${a.slice(0,S.yr.shown).map(p=>row(p,"")).join("")}</ol>`+(a.length>S.yr.shown?`<button class="more" id="ymore">Show all ${a.length}</button>`:"");
+  const tc={};a.forEach(p=>p.th.forEach(t=>tc[t]=(tc[t]||0)+1));
+  $("ythemes").innerHTML=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([t,n])=>`<button class="chip" data-theme="${t}" data-goyear="${y}"><span>${THEMES[t]}</span><span class="n">${n}</span></button>`).join("");
+  $("ybooks").innerHTML=topBooks(a,10).map(([i,n])=>`<li><button class="bk" data-book="${i}">${esc(BOOKS[i].t)}</button> <span class="likes">${n}</span></li>`).join("")||"<li>None</li>";
+  const lk=a.filter(p=>p.l>0).sort((x,z)=>z.l-x.l).slice(0,5);
+  $("ylikes").innerHTML=lk.map(p=>`<li><a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a> <span class="likes">♥ ${fmt(p.l)}</span></li>`).join("")||"<li>No likes recorded for this year.</li>";
+}
+const median=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+
+/* ---------- POPULAR ---------- */
+function renderPopular(){
+  const ps=P().filter(p=>p.l>0).sort((a,b)=>b.l-a.l);
+  const BANDS=[[500,Infinity,"500+ likes"],[200,499,"200–499 likes"],[100,199,"100–199 likes"],[50,99,"50–99 likes"],[25,49,"25–49 likes"]];
+  $("popnote").textContent=`Posts grouped by their number of likes on Substack, most liked first. ${fmt(ps.length)} posts have at least one like.`+(S.era==="all"?" Likes only exist for posts published on Substack, so the old blog barely appears here.":"");
+  $("pop").innerHTML=BANDS.map(([lo,hi,lab])=>{const a=ps.filter(p=>p.l>=lo&&p.l<=hi);if(!a.length)return "";
+    return `<div class="band"><h3>${lab}<small>${a.length} posts</small></h3>${a.map(p=>`<div class="pop"><div class="lk">${fmt(p.l)}<small>${fmt(p.c)} comments</small></div><div><h4 style="font:600 1.08rem/1.3 var(--display);margin:0"><a href="${esc(p.u)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(p.t)}</a></h4><p style="margin:.15rem 0 .3rem;color:var(--muted);font-size:14px">${esc(p.s)}</p><div class="meta"><span class="likes">${p.d}</span>${p.th.map(t=>`<button class="tag" data-theme="${t}">${THEMES[t]}</button>`).join("")}${p.free?'<span class="free">free</span>':""}</div></div></div>`).join("")}</div>`}).join("");
+}
+
+/* ---------- STATS ---------- */
+let statSort={k:"y",dir:1};
+function yearStats(){const by={};P().forEach(p=>(by[p.y]=by[p.y]||[]).push(p));
+  return Object.keys(by).sort().map(y=>{const a=by[y],w=a.reduce((s,p)=>s+p.w,0),bs=new Set();a.forEach(p=>p.b.forEach(([i])=>bs.add(i)));
+    return {y,posts:a.length,words:w,avg:w/a.length,med:median(a.map(p=>p.w)),free:a.filter(p=>p.free).length,books:bs.size,likes:a.reduce((s,p)=>s+p.l,0),comments:a.reduce((s,p)=>s+p.c,0)}})}
+function barChart(rows,key,title,fmtv){
+  const W=520,H=150,pl=44,pb=22,pt=8,n=rows.length,bw=(W-pl)/n,max=Math.max(1,...rows.map(r=>r[key]));
+  const nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(max)));const s=[1,2,2.5,5,10].map(x=>x*p).find(x=>max/x<=4);return s})();
+  const ticks=[];for(let v=0;v<=max+1e-9;v+=nice)ticks.push(v);const top=ticks[ticks.length-1]<max?ticks[ticks.length-1]+nice:ticks[ticks.length-1];if(ticks[ticks.length-1]<top)ticks.push(top);
+  const sy=v=>pt+(H-pt)*(1-v/top);
+  const lab=Math.ceil(n/12);
+  return `<div class="chart"><h4>${title}</h4><div class="tip"></div><svg viewBox="0 0 ${W} ${H+pb}" role="img" aria-label="${title} by year">
+   ${ticks.map(v=>`<line class="gl" x1="${pl}" x2="${W}" y1="${sy(v)}" y2="${sy(v)}"/><text class="ax" x="${pl-6}" y="${sy(v)+3.5}" text-anchor="end">${fmtv(v,true)}</text>`).join("")}
+   ${rows.map((r,i)=>{const x=pl+i*bw+bw*.15,w=Math.max(2,bw*.7),h=Math.max(r[key]?1.5:0,H-sy(r[key])),y=H-h;
+     return `<path class="b" d="M${x},${H}V${y+Math.min(3,h)}q0,-${Math.min(3,h)} ${Math.min(3,w/2)},-${Math.min(3,h)}H${x+w-Math.min(3,w/2)}q${Math.min(3,w/2)},0 ${Math.min(3,w/2)},${Math.min(3,h)}V${H}Z"/>
+     <rect class="hit" x="${pl+i*bw}" y="0" width="${bw}" height="${H}" data-tip="${r.y}: ${fmtv(r[key])}" data-x="${pl+i*bw+bw/2}" data-yv="${y}"/>
+     ${i%lab===0?`<text class="ax" x="${pl+i*bw+bw/2}" y="${H+15}" text-anchor="middle">${"’"+r.y.slice(2)}</text>`:""}`}).join("")}
+  </svg></div>`;
+}
+const kfmt=(v,ax)=>ax&&v>=1e3?(v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,"")+"M":(v/1e3).toFixed(v>=1e4?0:1).replace(/\.0$/,"")+"k"):fmt(v);
+function renderStats(){
+  const rows=yearStats(),ps=P(),T=k=>rows.reduce((s,r)=>s+r[k],0);
+  const bset=new Set();ps.forEach(p=>p.b.forEach(([i])=>bset.add(i)));
+  const auth=new Set();bset.forEach(i=>BOOKS[i].a&&auth.add(BOOKS[i].a));
+  const tiles=[["Posts",fmt(T("posts"))],["Words",fmt(T("words"))],["Median post",fmt(median(ps.map(p=>p.w)))+" words"],["Books named",fmt(bset.size)],["Authors",fmt(auth.size)],["Likes",fmt(T("likes"))],["Comments",fmt(T("comments"))],["Free posts",fmt(T("free"))]];
+  $("tiles").innerHTML=tiles.map(([k,v])=>`<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  $("charts").innerHTML=barChart(rows,"posts","Posts per year",kfmt)+barChart(rows,"words","Words per year",kfmt)+barChart(rows,"med","Median words per post",kfmt)+barChart(rows,"books","Different books named",kfmt)+(T("likes")?barChart(rows,"likes","Likes per year",kfmt):"");
+  const cols=[["y","Year"],["posts","Posts"],["words","Words"],["avg","Avg words"],["med","Median words"],["books","Books named"],["free","Free posts"],["likes","Likes"],["comments","Comments"]];
+  const sr=rows.slice().sort((a,b)=>statSort.k==="y"?statSort.dir*a.y.localeCompare(b.y):statSort.dir*(a[statSort.k]-b[statSort.k]));
+  $("stable").innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th data-sort="${k}" aria-sort="${statSort.k===k?(statSort.dir>0?"ascending":"descending"):"none"}">${l}${statSort.k===k?(statSort.dir>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead>
+  <tbody>${sr.map(r=>`<tr>${cols.map(([k])=>`<td>${k==="y"?`<button class="linkbtn" data-year="${r.y}">${r.y}</button>`:fmt(r[k])}</td>`).join("")}</tr>`).join("")}</tbody>
+  <tfoot><tr><td>Total</td><td>${fmt(T("posts"))}</td><td>${fmt(T("words"))}</td><td>${fmt(T("words")/Math.max(1,T("posts")))}</td><td>${fmt(median(ps.map(p=>p.w)))}</td><td>${fmt(bset.size)}</td><td>${fmt(T("free"))}</td><td>${fmt(T("likes"))}</td><td>${fmt(T("comments"))}</td></tr></tfoot>`;
+}
+document.addEventListener("mouseover",e=>{const h=e.target.closest(".hit");if(!h)return;const c=h.closest(".chart"),tip=c.querySelector(".tip"),svg=c.querySelector("svg");
+  const sc=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;tip.textContent=h.dataset.tip;tip.style.display="block";
+  tip.style.left=(16+ +h.dataset.x*sc)+"px";tip.style.top=(c.querySelector("h4").offsetHeight+16+ +h.dataset.yv*sc)+"px";
+  h.previousElementSibling.classList.add("hl")});
+document.addEventListener("mouseout",e=>{const h=e.target.closest(".hit");if(!h)return;h.closest(".chart").querySelector(".tip").style.display="none";h.previousElementSibling.classList.remove("hl")});
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-v]");if(!t)return;const d=t.dataset;
+  if(d.era){S.era=d.era;S.ex.shown=100;S.bk.shown=400;render();return}
+  if(d.bmode){S.bk.mode=d.bmode;S.bk.letter=null;S.bk.shown=400;render();return}
+  if(d.letter){S.bk.letter=d.letter==="All"?null:d.letter;S.bk.shown=400;render();return}
+  if(d.book!=null){const b=BOOKS[+d.book];S.view="books";S.bk.mode="title";S.bk.q=b.t;S.bk.letter=null;S.bk.open=+d.book;$("bq").value=b.t;
+    if(S.era==="sub"&&!b.posts.some(([p])=>p.d>=ERA_START))S.era="all";render();window.scrollTo({top:0});return}
+  if(d.theme){const tog=S.view==="explore"&&S.ex.theme===d.theme&&!d.goyear;S.view="explore";Object.assign(S.ex,{theme:tog?null:d.theme,format:null,access:null,q:"",year:d.goyear||"",shown:100});$("q").value="";render();window.scrollTo({top:0});return}
+  if(d.format){S.ex.format=S.ex.format===d.format?null:d.format;S.ex.shown=100;render();return}
+  if(d.access){S.ex.access=S.ex.access===d.access?null:d.access;S.ex.shown=100;render();return}
+  if(d.year!==undefined&&(t.classList.contains("ycard")||t.closest("#ytabs")||t.closest("#stable"))){S.view="years";S.yr.year=d.year||null;S.yr.shown=200;render();$("v-years").scrollIntoView();return}
+  if(d.sort){statSort=statSort.k===d.sort?{k:d.sort,dir:-statSort.dir}:{k:d.sort,dir:d.sort==="y"?1:-1};renderStats();return}
+  if(t.id==="more"){S.ex.shown+=200;renderExplore();return}
+  if(t.id==="bmore"){S.bk.shown+=600;renderBooks();return}
+  if(t.id==="ymore"){S.yr.shown=1e4;renderYears();return}
+  if(t.id==="exclear"){Object.assign(S.ex,{theme:null,format:null,year:"",access:null,q:"",shown:100});$("q").value="";render();return}
+  if(t.id==="bclear"){Object.assign(S.bk,{q:"",letter:null,main:false,shown:400});$("bq").value="";$("bmain").checked=false;render();return}
+});
+$("nav").addEventListener("click",e=>{const a=e.target.closest("a[data-v]");if(!a)return;e.preventDefault();S.view=a.dataset.v;if(S.view==="years")S.yr.year=null;render();window.scrollTo({top:0})});
+let tq,tb;
+$("q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{S.ex.q=fold(e.target.value.trim());S.ex.shown=100;renderExplore();writeHash()},150)});
+$("bq").addEventListener("input",e=>{clearTimeout(tb);tb=setTimeout(()=>{S.bk.q=e.target.value;S.bk.letter=null;S.bk.shown=400;renderBooks()},150)});
+$("bmain").addEventListener("change",e=>{S.bk.main=e.target.checked;renderBooks()});
+$("bsort").addEventListener("change",e=>{S.bk.sort=e.target.value;renderBooks()});
+$("ysel").addEventListener("change",e=>{S.ex.year=e.target.value;S.ex.shown=100;renderExplore()});
+window.addEventListener("hashchange",()=>{if(!ALL.length)return;const v=S.view,e=S.era;readHash();if(v!==S.view||e!==S.era)render()});
+function writeHash(){let h="#"+S.view+(S.era==="all"?"-all":"");if(S.view==="years"&&S.yr.year)h+="-"+S.yr.year;try{if(location.hash!==h)history.replaceState(null,"",h)}catch(e){}}
+function readHash(){const p=location.hash.slice(1).split("-");S.era=p.includes("all")?"all":"sub";if(["books","explore","years","popular","stats"].includes(p[0]))S.view=p[0];if(p.includes("all"))S.era="all";const y=p.find(x=>/^\d{4}$/.test(x));if(y){S.yr.year=y;if(y<ERA_START.slice(0,4))S.era="all"}}
+</script>
+</body>
+</html>
