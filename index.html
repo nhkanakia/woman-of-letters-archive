@@ -76,6 +76,7 @@ ol.entries{list-style:none;margin:0;padding:0}
 .fm{font:11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .free{font:11px var(--mono);color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 .3rem}
 .likes{font:12px var(--mono);color:var(--muted)}
+.sw{font-style:normal}
 mark{background:var(--mark);color:inherit;padding:0 1px}
 .more{display:block;margin:1.5rem auto 0;padding:.55rem 1.2rem;border:1px solid var(--ink);background:var(--card);border-radius:6px;cursor:pointer}
 .empty{padding:2rem 0;color:var(--muted)}
@@ -182,7 +183,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:v
 <!-- BOOKS -->
 <section class="view" id="v-books" hidden>
   <h2>Books &amp; authors</h2>
-  <p class="sub">Every book named in a post, with links to each post that discusses it. <span class="role r0">main</span> means the post is about that book, <span class="role r1">discussed</span> means it gets real attention, and <span class="role r2">mention</span> means it's named in passing.</p>
+  <p class="sub">Every book named in a post (stories, poems and essays are shown “in quotes”), with links to each post that discusses it. <span class="role r0">main</span> means the post is about that book, <span class="role r1">discussed</span> means it gets real attention, and <span class="role r2">mention</span> means it's named in passing.</p>
   <div class="controls">
     <div class="seg" role="group" aria-label="Index by">
       <button data-bmode="title">By title</button><button data-bmode="author">By author</button>
@@ -265,6 +266,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const fold=s=>s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const sortKey=s=>fold(s).replace(/^(the|a|an)\s+/,"").replace(/^[^a-z0-9]+/,"");
+const BT=(b,q)=>b.sh?`<span class="sw">“${q===undefined?esc(b.t):hl(b.t,q)}”</span>`:(q===undefined?esc(b.t):hl(b.t,q));
 const lastName=a=>{if(!a)return "";let s=a.replace(/\s*\(eds?\.\)$/,"").split(/,| and /)[0].trim();const w=s.split(/\s+/);
   const parts=["de","du","da","van","von","le","la","di","st.","st"];let i=w.length-1;while(i>0&&parts.includes(w[i-1].toLowerCase()))i--;
   return w.length>1&&!/^(Homer|Vyasa|Valmiki|Virgil|Ovid|Sappho|Seth)$/.test(s)?w.slice(i).join(" ")+", "+w.slice(0,i).join(" "):s};
@@ -277,7 +279,7 @@ const S={era:"sub",view:"books",
 const P=()=>S.era==="all"?ALL:ALL.filter(p=>p.d>=ERA_START);
 
 fetch("data.json").then(r=>r.json()).then(d=>{
-  ERA_START=d.eraStart;BOOKS=d.books.map(([t,a],i)=>({i,t,a,posts:[]}));
+  ERA_START=d.eraStart;BOOKS=d.books.map(([t,a,sh],i)=>({i,t,a,sh:!!sh,posts:[]}));
   ALL=d.posts;ALL.forEach(p=>{p.y=p.d.slice(0,4);
     p.bt=p.b.map(([i])=>BOOKS[i].t+" "+BOOKS[i].a).join(" ");
     p.hay=fold(p.t+" "+p.s+" "+p.n.join(" ")+" "+p.bt);
@@ -309,7 +311,7 @@ function row(p,q){
    <h4><a href="${esc(p.u)}" target="_blank" rel="noopener">${hl(p.t,q)}</a></h4>
    <p>${hl(p.s,q)}</p>
    <div class="meta">${p.th.map(t=>`<button class="tag" data-theme="${t}">${THEMES[t]||t}</button>`).join("")}
-   ${books.map(([i])=>`<button class="bk" data-book="${i}">${hl(BOOKS[i].t,q)}</button>`).join(" · ")}
+   ${books.map(([i])=>`<button class="bk" data-book="${i}">${BT(BOOKS[i],q)}</button>`).join(" · ")}
    <span class="fm">${FORMATS[p.f]||""}</span>${p.free?'<span class="free">free</span>':""}${p.l?`<span class="likes">♥ ${fmt(p.l)}</span>`:""}</div></div></li>`;
 }
 function listByYear(R,shown,q){
@@ -336,15 +338,15 @@ function renderBooks(){
   $("az").innerHTML=["All",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ#"].map(L=>`<button data-letter="${L}" class="${(S.bk.letter||"All")===L?"on":""}" ${L!=="All"&&!letters.has(L)?"disabled":""}>${L}</button>`).join("");
   if(S.bk.letter)items=items.filter(it=>letterOf(it)===S.bk.letter);
   items.sort(S.bk.sort==="n"?(a,b)=>b.n-a.n||a.k.localeCompare(b.k):(a,b)=>a.k.localeCompare(b.k));
-  $("bcount").textContent=`${fmt(items.length)} ${byTitle?(items.length===1?"book":"books"):(items.length===1?"author":"authors")}`;
+  $("bcount").textContent=`${fmt(items.length)} ${byTitle?(items.length===1?"title":"titles"):(items.length===1?"author":"authors")}`;
   $("bactive").innerHTML=(S.bk.q||S.bk.letter||S.bk.main)?`<button class="linkbtn" id="bclear">Clear</button>`:(S.era==="sub"?"Substack era only":"Whole archive");
   let html="",cur=null;const show=items.slice(0,S.bk.shown);
   show.forEach(it=>{
     const L=letterOf(it);if(S.bk.sort==="az"&&L!==cur){cur=L;html+=`<div class="letter">${L}</div>`}
-    if(byTitle){const b=it.b;html+=`<details class="ient" data-bid="${b.i}" ${S.bk.open===b.i||show.length<=3?"open":""}><summary><span><span class="tt">${esc(b.t)}</span>${b.a?` <span class="au">${esc(b.a)}</span>`:""}</span><span class="n">${it.n} ${it.n===1?"post":"posts"}</span></summary><ul>${bookRows(b)}</ul></details>`;}
+    if(byTitle){const b=it.b;html+=`<details class="ient" data-bid="${b.i}" ${S.bk.open===b.i||show.length<=3?"open":""}><summary><span><span class="tt">${BT(b)}</span>${b.a?` <span class="au">${esc(b.a)}</span>`:""}</span><span class="n">${it.n} ${it.n===1?"post":"posts"}</span></summary><ul>${bookRows(b)}</ul></details>`;}
     else{const name=it.a==="Anonymous / unknown"?it.a:lastName(it.a);
       html+=`<details class="ient authorhead" ${show.length<=3?"open":""}><summary><span class="tt">${esc(name)}</span><span class="n">${it.bs.length} ${it.bs.length===1?"book":"books"} · ${it.n} posts</span></summary><div class="subbooks">${
-        it.bs.sort((a,b)=>sortKey(a.t).localeCompare(sortKey(b.t))).map(b=>`<details class="ient" data-bid="${b.i}"><summary><span class="tt">${esc(b.t)}</span><span class="n">${b.ps.length}</span></summary><ul>${bookRows(b)}</ul></details>`).join("")}</div></details>`;}
+        it.bs.sort((a,b)=>sortKey(a.t).localeCompare(sortKey(b.t))).map(b=>`<details class="ient" data-bid="${b.i}"><summary><span class="tt">${BT(b)}</span><span class="n">${b.ps.length}</span></summary><ul>${bookRows(b)}</ul></details>`).join("")}</div></details>`;}
   });
   $("bidx").innerHTML=html||`<p class="empty">Nothing matches.</p>`;
   $("bmore").hidden=items.length<=S.bk.shown;$("bmore").textContent=`Show more (${fmt(items.length-S.bk.shown)} left)`;
@@ -385,7 +387,7 @@ function renderYears(){
   if(S.yr.year&&!by[S.yr.year])S.yr.year=null;
   $("ygrid").hidden=!!S.yr.year;
   $("ygrid").innerHTML=yrs.map(y=>{const a=by[y],w=a.reduce((s,p)=>s+p.w,0);const tc={};a.forEach(p=>p.th.forEach(t=>tc[t]=(tc[t]||0)+1));
-    const tt=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([t])=>THEMES[t]).join(", ");const tb=topBooks(a,2).map(([i])=>`<i>${esc(BOOKS[i].t)}</i>`).join(", ");
+    const tt=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([t])=>THEMES[t]).join(", ");const tb=topBooks(a,2).map(([i])=>`<i>${BT(BOOKS[i])}</i>`).join(", ");
     return `<button class="ycard" data-year="${y}"><div class="y">${y}</div><div class="k">${a.length} posts · ${fmt(w)} words</div><div class="tops">${tt}${tb?`<br>${tb}`:""}</div></button>`}).join("");
   $("ydetail").hidden=!S.yr.year;if(!S.yr.year)return;
   const y=S.yr.year,a=by[y].slice().reverse();
@@ -395,7 +397,7 @@ function renderYears(){
   $("ylist").innerHTML=`<ol class="entries">${a.slice(0,S.yr.shown).map(p=>row(p,"")).join("")}</ol>`+(a.length>S.yr.shown?`<button class="more" id="ymore">Show all ${a.length}</button>`:"");
   const tc={};a.forEach(p=>p.th.forEach(t=>tc[t]=(tc[t]||0)+1));
   $("ythemes").innerHTML=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([t,n])=>`<button class="chip" data-theme="${t}" data-goyear="${y}"><span>${THEMES[t]}</span><span class="n">${n}</span></button>`).join("");
-  $("ybooks").innerHTML=topBooks(a,10).map(([i,n])=>`<li><button class="bk" data-book="${i}">${esc(BOOKS[i].t)}</button> <span class="likes">${n}</span></li>`).join("")||"<li>None</li>";
+  $("ybooks").innerHTML=topBooks(a,10).map(([i,n])=>`<li><button class="bk" data-book="${i}">${BT(BOOKS[i])}</button> <span class="likes">${n}</span></li>`).join("")||"<li>None</li>";
   const lk=a.filter(p=>p.l>0).sort((x,z)=>z.l-x.l).slice(0,5);
   $("ylikes").innerHTML=lk.map(p=>`<li><a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a> <span class="likes">♥ ${fmt(p.l)}</span></li>`).join("")||"<li>No likes recorded for this year.</li>";
 }
