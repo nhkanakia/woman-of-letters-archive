@@ -190,7 +190,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:v
 <!-- BOOKS -->
 <section class="view" id="v-books" hidden>
   <h2>Books &amp; authors</h2>
-  <p class="sub">Every book named in a post (stories, poems and essays are shown “in quotes”), with links to each post that discusses it. <span class="role r0">main</span> means the post is about that book, <span class="role r1">discussed</span> means it gets real attention, and <span class="role r2">mention</span> means it's named in passing.</p>
+  <p class="sub">Every book named in a post, not counting the tales (stories, poems and essays are shown “in quotes”), with links to each post that discusses it. <span class="role r0">main</span> means the post is about that book, <span class="role r1">discussed</span> means it gets real attention, and <span class="role r2">mention</span> means it's named in passing.</p>
   <div class="controls">
     <div class="seg" role="group" aria-label="Index by">
       <button data-bmode="title">By title</button><button data-bmode="author">By author</button>
@@ -228,12 +228,12 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:v
 <!-- EXPLORE / TOPICS -->
 <section class="view" id="v-explore" hidden>
   <h2>Topics</h2>
-  <p class="sub">Every post tagged by subject and kind. Combine filters, or search titles, summaries, names and books.</p>
+  <p class="sub">Every post except the tales, tagged by subject and kind. Substack-era posts use the newsletter's post types; posts from the old blog keep the blog's own kinds. Combine filters, or search titles, summaries, names and books.</p>
   <div class="layout">
     <aside>
       <div><h3 class="lbl"><label for="q">Search</label></h3><input type="search" id="q" placeholder="Title, summary, book…" autocomplete="off"></div>
       <div><h3 class="lbl">Subjects</h3><div class="chips" id="themes"></div></div>
-      <div><h3 class="lbl">Kind of post</h3><div class="chips wrapchips" id="formats"></div></div>
+      <div><h3 class="lbl">Kind of post</h3><div class="chips" id="formats"></div></div>
       <div><h3 class="lbl"><label for="ysel">Year</label></h3><select id="ysel"></select></div>
       <div><h3 class="lbl">Access</h3><div class="chips wrapchips" id="access"></div></div>
     </aside>
@@ -284,7 +284,10 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:v
 
 <script>
 const THEMES={"reading-classics":"Classics & great books","reading-contemporary":"Contemporary books","sff":"Science fiction & fantasy","ya-kidlit":"YA & children's books","craft":"Writing craft & process","submissions":"Submissions, sales & rejections","career":"Publishing & career","academia":"MFA & academia","lit-culture":"Literary culture & criticism","ideas":"Philosophy & ideas","history":"History","politics":"Politics & society","online-life":"Blogging & the internet","productivity":"Habits & productivity","inner-life":"Inner life & friendship","family-love":"Love, family & parenting","gender":"Gender & identity","places":"Places & travel","screen-games":"Film, TV & games","arts":"Music, art & poetry"};
-const FORMATS={"essay":"Essay","book-notes":"Book notes","update":"Diary & update","news":"News","roundup":"Roundup","short":"Short note"};
+const FORMATS={"effort":"Effort posts","book-review":"Individual book reviews","group-review":"Group book reviews","author":"In-depth author examinations","discourse":"Discourse posts","publishing":"Publishing","essay":"General essays","o:essay":"Blog essays","o:book-notes":"Blog book notes","o:update":"Diary & updates","o:news":"News","o:roundup":"Roundups","o:short":"Short notes"};
+const KINDS=p=>p.ty||["o:"+p.f];
+const KIND1={"effort":"Effort post","book-review":"Book review","group-review":"Group book review","author":"Author examination","discourse":"Discourse post","publishing":"Publishing","essay":"Essay","o:essay":"Essay","o:book-notes":"Book notes","o:update":"Diary & update","o:news":"News","o:roundup":"Roundup","o:short":"Short note"};
+const DV="5";
 const ROLE=["main","discussed","mention"];
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $=id=>document.getElementById(id);
@@ -297,7 +300,7 @@ const lastName=a=>{if(!a)return "";let s=a.replace(/\s*\(eds?\.\)$/,"").split(/,
   const parts=["de","du","da","van","von","le","la","di","st.","st"];let i=w.length-1;while(i>0&&parts.includes(w[i-1].toLowerCase()))i--;
   return w.length>1&&!/^(Homer|Vyasa|Valmiki|Virgil|Ovid|Sappho|Seth)$/.test(s)?w.slice(i).join(" ")+", "+w.slice(0,i).join(" "):s};
 
-let ALL=[],BOOKS=[],TALES=[],ERA_START="2023-07-26";
+let ALL=[],BOOKS=[],TALES=[],TALEID=new Set(),ERA_START="2023-07-26";
 const TG={"literary-realism":"Realist stories","satire":"Satire","fantasy":"Fantasy","science-fiction":"Science fiction","fable-parable":"Fables & parables","metafiction":"Stories about writing stories"};
 const TS={"writers-publishing":"Writers & publishing","academia-mfa":"Academia & the MFA","tech-silicon-valley":"Tech & Silicon Valley","ai":"AI","trans-lives":"Trans lives","love-sex":"Love & sex","marriage-family":"Marriage & family","religion-dharma":"Religion & dharma","politics-power":"Politics & power","money-class":"Money & class","depression-mind":"Depression & the mind"};
 const S={era:"sub",view:"books",
@@ -306,15 +309,15 @@ const S={era:"sub",view:"books",
   yr:{year:null,shown:200},tl:{g:null,su:null,se:null,q:"",sort:"new"}};
 const P=()=>S.era==="all"?ALL:ALL.filter(p=>p.d>=ERA_START);
 
-fetch("data.json").then(r=>r.json()).then(d=>{
+fetch("data.json?v="+DV).then(r=>r.json()).then(d=>{
   ERA_START=d.eraStart;BOOKS=d.books.map(([t,a,sh],i)=>({i,t,a,sh:!!sh,posts:[]}));
   ALL=d.posts;ALL.forEach(p=>{p.y=p.d.slice(0,4);
     p.bt=p.b.map(([i])=>BOOKS[i].t+" "+BOOKS[i].a).join(" ");
     p.hay=fold(p.t+" "+p.s+" "+p.n.join(" ")+" "+p.bt);
-    p.b.forEach(([i,r])=>BOOKS[i].posts.push([p,r]));});
+});
   document.querySelector(".eraY").textContent="· "+ERA_START.slice(0,4)+"–";
   document.querySelector(".allY").textContent="· "+ALL[0].d.slice(0,4)+"–";
-  const byId={};ALL.forEach(p=>byId[p.id]=p);TALES=(d.tales||[]).map(t=>({...t,p:byId[t.id]})).filter(t=>t.p);TALES.forEach(t=>t.hay=fold(t.p.t+" "+t.lg+" "+(t.se||"")));
+  const byId={};ALL.forEach(p=>byId[p.id]=p);TALES=(d.tales||[]).map(t=>({...t,p:byId[t.id]})).filter(t=>t.p);TALEID=new Set(TALES.map(t=>t.id));ALL.forEach(p=>{p.tale=TALEID.has(p.id);if(!p.tale)p.b.forEach(([i,r])=>BOOKS[i].posts.push([p,r]))});TALES.forEach(t=>t.hay=fold(t.p.t+" "+t.lg+" "+(t.se||"")));
   readHash();render();
 });
 
@@ -341,7 +344,7 @@ function row(p,q){
    <p>${hl(p.s,q)}</p>
    <div class="meta">${p.th.map(t=>`<button class="tag" data-theme="${t}">${THEMES[t]||t}</button>`).join("")}
    ${books.map(([i])=>`<button class="bk" data-book="${i}">${BT(BOOKS[i],q)}</button>`).join(" · ")}
-   <span class="fm">${FORMATS[p.f]||""}</span>${p.free?'<span class="free">free</span>':""}${p.l?`<span class="likes">♥ ${fmt(p.l)}</span>`:""}</div></div></li>`;
+   <span class="fm">${p.tale?"Tale":KIND1[KINDS(p)[0]]||""}</span>${p.free?'<span class="free">free</span>':""}${p.l?`<span class="likes">♥ ${fmt(p.l)}</span>`:""}</div></div></li>`;
 }
 function listByYear(R,shown,q){
   let html="",cur=null;const per={};R.forEach(p=>per[p.y]=(per[p.y]||0)+1);
@@ -403,16 +406,17 @@ function renderTales(){const T=S.tl;
 /* ---------- EXPLORE ---------- */
 function exMatch(p,skip){const E=S.ex;
   if(skip!=="theme"&&E.theme&&!p.th.includes(E.theme))return false;
-  if(skip!=="format"&&E.format&&p.f!==E.format)return false;
+  if(skip!=="format"&&E.format&&!KINDS(p).includes(E.format))return false;
   if(skip!=="year"&&E.year&&p.y!==E.year)return false;
   if(skip!=="access"&&E.access&&(E.access==="free")!==!!p.free)return false;
   if(E.q&&!E.q.split(/\s+/).every(w=>p.hay.includes(w)))return false;return true}
 function renderExplore(){
-  const ps=P(),E=S.ex;const R=ps.filter(p=>exMatch(p));
+  const ps=P().filter(p=>!p.tale),E=S.ex;const R=ps.filter(p=>exMatch(p));
   const tc={};ps.filter(p=>exMatch(p,"theme")).forEach(p=>p.th.forEach(t=>tc[t]=(tc[t]||0)+1));
   $("themes").innerHTML=Object.keys(THEMES).sort((a,b)=>(tc[b]||0)-(tc[a]||0)).map(t=>`<button class="chip ${E.theme===t?"on":""}" data-theme="${t}"><span>${THEMES[t]}</span><span class="n">${tc[t]||0}</span></button>`).join("");
-  const fc={};ps.filter(p=>exMatch(p,"format")).forEach(p=>fc[p.f]=(fc[p.f]||0)+1);
-  $("formats").innerHTML=Object.keys(FORMATS).map(f=>`<button class="chip ${E.format===f?"on":""}" data-format="${f}"><span>${FORMATS[f]}</span>&nbsp;<span class="n">${fc[f]||0}</span></button>`).join("");
+  const fc={};ps.filter(p=>exMatch(p,"format")).forEach(p=>KINDS(p).forEach(k=>fc[k]=(fc[k]||0)+1));
+  const kinds=new Set(ps.flatMap(KINDS));
+  $("formats").innerHTML=Object.keys(FORMATS).filter(f=>kinds.has(f)).map(f=>`<button class="chip ${E.format===f?"on":""}" data-format="${f}"><span>${FORMATS[f]}</span>&nbsp;<span class="n">${fc[f]||0}</span></button>`).join("");
   const yc={};ps.filter(p=>exMatch(p,"year")).forEach(p=>yc[p.y]=(yc[p.y]||0)+1);
   const yrs=[...new Set(ps.map(p=>p.y))];
   $("ysel").innerHTML=`<option value="">All years</option>`+yrs.reverse().map(y=>`<option value="${y}" ${E.year===y?"selected":""}>${y} (${yc[y]||0})</option>`).join("");
